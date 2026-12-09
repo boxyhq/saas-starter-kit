@@ -30,6 +30,9 @@ const config: PlaywrightTestConfig = {
     command: 'npm run start',
     url: 'http://localhost:4002',
     reuseExistingServer: !process.env.CI,
+    env: {
+      MOCK_OAUTH: 'true',
+    },
   },
   retries: 1,
   use: {

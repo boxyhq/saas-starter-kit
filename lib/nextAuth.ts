@@ -24,6 +24,7 @@ import { isEmailAllowed } from '@/lib/email/utils';
 import env from '@/lib/env';
 import { prisma } from '@/lib/prisma';
 import { isAuthProviderEnabled } from '@/lib/auth';
+import { isMockOAuth, mockGitHub, mockGoogle } from '@/lib/mockOAuth';
 import { validateRecaptcha } from '@/lib/recaptcha';
 import { sendMagicLink } from '@/lib/email/sendMagicLink';
 import {
@@ -112,6 +113,7 @@ if (isAuthProviderEnabled('github')) {
       clientId: env.github.clientId,
       clientSecret: env.github.clientSecret,
       allowDangerousEmailAccountLinking: true,
+      ...(isMockOAuth(process.env.GITHUB_CLIENT_ID) && mockGitHub),
     })
   );
 }
@@ -122,6 +124,7 @@ if (isAuthProviderEnabled('google')) {
       clientId: env.google.clientId,
       clientSecret: env.google.clientSecret,
       allowDangerousEmailAccountLinking: true,
+      ...(isMockOAuth(process.env.GOOGLE_CLIENT_ID) && mockGoogle),
     })
   );
 }

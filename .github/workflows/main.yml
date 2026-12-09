@@ -23,7 +23,9 @@ jobs:
       NEXTAUTH_URL: http://localhost:4002
       NEXTAUTH_SECRET: secret
       NEXTAUTH_SESSION_STRATEGY: database
-      AUTH_PROVIDERS: github,credentials,saml,idp-initiated
+      AUTH_PROVIDERS: github,google,credentials,saml,idp-initiated
+      MOCKATOO_TEST_EMAIL: ${{ secrets.MOCKATOO_TEST_EMAIL }}
+      MOCKATOO_TEST_PASSWORD: ${{ secrets.MOCKATOO_TEST_PASSWORD }}
       FEATURE_TEAM_SSO: true
       FEATURE_TEAM_DSYNC: true
       FEATURE_TEAM_AUDIT_LOG: true
@@ -83,6 +85,9 @@ jobs:
       - run: npx prisma migrate deploy
       - name: Install playwright browser dependencies
         run: npx playwright install chromium
+      - name: Note skipped social sign-in tests
+        if: env.MOCKATOO_TEST_EMAIL == '' || env.MOCKATOO_TEST_PASSWORD == ''
+        run: echo "::notice::MOCKATOO_TEST_EMAIL and MOCKATOO_TEST_PASSWORD are not set, so the full GitHub and Google sign-in tests skip."
       - name: e2e tests
         run: npx playwright test -x
       - uses: actions/upload-artifact@v7
